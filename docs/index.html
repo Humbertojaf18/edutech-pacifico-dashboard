@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caso EduTech Pacífico · Dashboard de gobernanza · Grupo 3</title>
+<meta name="description" content="Dashboard del Avance 1 (CDD9018): auditoría de la etiqueta de deserción, sesgo, inventario de datos y matriz de riesgos del caso EduTech Pacífico.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --track-1: #cce3fd;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --good-text: #006c10; --critical-text: #b42f30;
+  --ink-on-fill: #ffffff; --ink-on-warm: #0b0b0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --track-1: #0e3d7e; --good-text: #53c556; --critical-text: #eb6263;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.05);
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --track-1: #0e3d7e; --good-text: #53c556; --critical-text: #eb6263;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--page); color: var(--text-primary);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--series-1); }
+header.top { max-width: 1180px; margin: 0 auto; padding: 28px 20px 8px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+header.top h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+header.top p { margin: 0; color: var(--text-secondary); max-width: 820px; }
+.theme-btn { flex: none; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+nav.secciones { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--grid); }
+nav.secciones div { max-width: 1180px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 4px; flex-wrap: wrap; }
+nav.secciones a { text-decoration: none; color: var(--text-secondary); padding: 6px 10px; border-radius: 6px; font-size: 14px; }
+nav.secciones a:hover, nav.secciones a:focus-visible { background: var(--wash); color: var(--text-primary); }
+main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 60px; }
+section { padding-top: 28px; }
+section > h2 { font-size: 21px; margin: 0 0 4px; }
+section > p.intro { margin: 0 0 16px; color: var(--text-secondary); max-width: 860px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); }
+.grid.una { grid-template-columns: 1fr; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px 14px; min-width: 0; }
+.card h3 { font-size: 16px; margin: 0; }
+.card .sub { color: var(--text-secondary); font-size: 13.5px; margin: 2px 0 10px; }
+.card .pie { color: var(--text-secondary); font-size: 13px; margin: 10px 0 0; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.vista-btn { flex: none; border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
+  border-radius: 6px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.vista-btn:hover { color: var(--text-primary); background: var(--wash); }
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 16px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.kpi .lab { color: var(--text-secondary); font-size: 13px; }
+.kpi .val { font-size: 30px; font-weight: 600; line-height: 1.15; margin-top: 2px; }
+.kpi .det { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+.hero { font-size: 52px; font-weight: 600; line-height: 1; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 12px; font-family: inherit; }
+svg text.lab { fill: var(--text-primary); font-size: 12.5px; }
+svg text.val { fill: var(--text-primary); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg .grid-line { stroke: var(--grid); stroke-width: 1; }
+svg .axis-line { stroke: var(--axis); stroke-width: 1; }
+svg .ref-line { stroke: var(--text-secondary); stroke-width: 1; }
+svg .hit { fill: transparent; cursor: default; }
+svg .hit:focus { outline: none; }
+svg .mark { transition: opacity .12s; }
+svg g.hover .mark { opacity: .78; }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+.ok { color: var(--good-text); } .no { color: var(--critical-text); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabla-wrap { max-height: 520px; overflow: auto; }
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0 0 14px; }
+.filtros label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--text-secondary); }
+.filtros select, .filtros input { font: inherit; font-size: 14px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; min-width: 150px; }
+.filtros .cuenta { color: var(--text-secondary); font-size: 13px; padding-bottom: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13.5px; border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--series-1); color: #fff; }
+.seg button + button { border-left: 1px solid var(--axis); }
+tr.fila-riesgo { cursor: pointer; }
+tr.fila-riesgo:hover td { background: var(--wash); }
+tr.detalle td { background: var(--wash); font-size: 13px; }
+tr.detalle dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; margin: 4px 0; }
+tr.detalle dt { color: var(--text-secondary); }
+tr.detalle dd { margin: 0; }
+.cuadrantes { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 13px; }
+.cuadrantes .eje { color: var(--text-secondary); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12.5px; }
+.cuadrantes .celda { background: var(--wash); border-radius: 8px; padding: 8px; min-height: 76px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.chip { overflow-wrap: anywhere; max-width: 100%; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 2px 9px; cursor: default; }
+.chip:focus-visible { outline: 2px solid var(--series-1); }
+.chip .dot { margin-right: 5px; vertical-align: 1px; }
+.dilemas { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.dilema h4 { margin: 0 0 6px; font-size: 15px; }
+.dilema p { margin: 4px 0; font-size: 13.5px; }
+.dilema .k { color: var(--text-secondary); font-size: 12.5px; display: block; margin-top: 8px; }
+.aviso { border-left: 3px solid var(--series-1); padding: 8px 12px; background: var(--wash); border-radius: 0 8px 8px 0; font-size: 14px; margin: 0 0 16px; }
+details.ficha summary { cursor: pointer; color: var(--text-secondary); font-size: 14px; }
+details.ficha dl { display: grid; grid-template-columns: 230px 1fr; gap: 6px 16px; font-size: 13.5px; margin: 10px 0 0; }
+details.ficha dt { color: var(--text-secondary); }
+details.ficha dd { margin: 0; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  max-width: 320px; display: none; }
+#tip .t { color: var(--text-secondary); margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; gap: 8px; }
+#tip .r b { font-variant-numeric: tabular-nums; font-size: 13.5px; }
+#tip .key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+footer { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  details.ficha dl, tr.detalle dl { grid-template-columns: 1fr; }
+  .cuadrantes { grid-template-columns: 52px repeat(3, minmax(0, 1fr)); font-size: 11.5px; gap: 4px; }
+  .cuadrantes .celda { padding: 4px; }
+  .hero { font-size: 44px; }
+}
+@media print { nav.secciones, .theme-btn, .vista-btn { display: none; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Caso EduTech Pacífico · Dashboard de gobernanza</h1>
+    <p>Avance 1 del curso CDD9018 · Grupo 3. Alerta Temprana de Permanencia para una institución de educación superior ficticia (IPMA), entrenada con el dataset público de deserción de la UCI.</p>
+  </div>
+  <button class="theme-btn" id="tema" type="button" aria-label="Cambiar entre modo claro y oscuro">Modo oscuro</button>
+</header>
+<nav class="secciones" aria-label="Secciones"><div>
+  <a href="#resumen">Resumen</a><a href="#etiqueta">Etiqueta (R01)</a><a href="#sesgo">Sesgo</a>
+  <a href="#modelos">Modelos A y B</a><a href="#inventario">Inventario</a><a href="#riesgos">Riesgos</a>
+  <a href="#partes">Partes interesadas</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+<main>
+  <section id="resumen">
+    <h2>Resumen</h2>
+    <p class="intro">El caso, la organización y la institución cliente son ficticios; los datos de entrenamiento son reales (4.424 estudiantes de un politécnico portugués). Cada cifra de esta página se recalcula desde el dataset y las planillas del repositorio.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div id="c-target"></div>
+      <div class="card"><h3>Ficha del sistema de IA</h3><p class="sub">Hoja «Sistema de IA» de la planilla de inventario.</p>
+        <details class="ficha"><summary>Ver la ficha completa</summary><dl id="ficha"></dl></details>
+        <p class="pie" id="ficha-corta"></p></div>
+    </div>
+  </section>
+
+  <section id="etiqueta">
+    <h2>Qué cuenta como «deserción» (riesgo R01)</h2>
+    <p class="intro">La etiqueta Dropout refleja la situación al final de la duración normal de la carrera y no guarda el motivo de salida. Un traslado y un abandono quedan igual. Si la etiqueta mezcla movilidad con abandono, el modelo aprende a reconocer movilidad y pobreza.</p>
+    <div class="grid">
+      <div id="c-perfiles"></div>
+      <div id="c-vias"></div>
+    </div>
+  </section>
+
+  <section id="sesgo">
+    <h2>Laboratorio de sesgo</h2>
+    <p class="intro">Regla del 80 %: la tasa de <em>no</em> deserción del grupo comparado dividida por la del grupo de referencia. Bajo 0,80 no prueba discriminación, pero obliga a investigar.</p>
+    <div class="grid">
+      <div id="c-historico"></div>
+      <div id="c-proxy"></div>
+    </div>
+  </section>
+
+  <section id="modelos">
+    <h2>Modelos base A y B</h2>
+    <p class="intro">Regresión logística, partición 70/30 estratificada, umbral 0,5. El modelo A usa las 36 variables; el B es la propuesta del grupo: sin género, nacionalidad, condición internacional ni datos de padres y madres.</p>
+    <div class="filtros">
+      <div class="seg" role="group" aria-label="Modelo">
+        <button type="button" data-modelo="A" aria-pressed="false">Modelo A · 36 variables</button>
+        <button type="button" data-modelo="B" aria-pressed="true">Modelo B · propuesta del grupo</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis-modelo"></div>
+    <div class="grid">
+      <div id="c-alertas"></div>
+      <div id="c-fpr"></div>
+    </div>
+    <div class="grid" style="margin-top:16px"><div id="c-padres"></div></div>
+  </section>
+
+  <section id="inventario">
+    <h2>Inventario de datos</h2>
+    <p class="intro">43 datos: los 37 atributos del dataset, 4 que el sistema necesita en operación y 2 conjuntos anonimizados o agregados. Clasificación según el art. 2 de la Ley 19.628 modificada por la Ley 21.719.</p>
+    <div class="filtros" id="f-inv"></div>
+    <div class="grid">
+      <div id="c-clasif"></div>
+      <div id="c-uso"></div>
+    </div>
+    <div class="grid una" style="margin-top:16px"><div id="c-tabla-inv"></div></div>
+  </section>
+
+  <section id="riesgos">
+    <h2>Matriz de riesgos</h2>
+    <p class="intro">14 riesgos con causa, evento, impacto, afectados y norma. Nivel = probabilidad × impacto: crítico 15–25, alto 8–14, medio 4–7, bajo 1–3. Haz clic en una celda del mapa para filtrar la tabla y en una fila para ver el detalle.</p>
+    <div class="filtros" id="f-rie"></div>
+    <div class="grid">
+      <div id="c-calor"></div>
+      <div id="c-tipos"></div>
+    </div>
+    <div class="grid una" style="margin-top:16px"><div id="c-tabla-rie"></div></div>
+  </section>
+
+  <section id="partes">
+    <h2>Partes interesadas y dilemas</h2>
+    <p class="intro">Mapa de la Sesión 2 (anexo del informe): 11 partes interesadas en cuatro categorías, su posición en la matriz influencia × interés y los tres dilemas éticos.</p>
+    <div class="grid una">
+      <div id="c-cuadrantes"></div>
+      <div id="c-principios"></div>
+    </div>
+    <h3 style="margin:22px 0 10px;font-size:17px">Dilemas éticos</h3>
+    <div class="aviso"><strong>Antes de los dilemas: R01.</strong> Si la etiqueta de deserción mezcla traslados con abandono, las pruebas de equidad de los dilemas miden sobre una base equivocada. Por eso es el primer riesgo de la matriz.</div>
+    <div class="dilemas" id="dilemas"></div>
+  </section>
+
+  <section id="fuentes">
+    <h2>Fuentes y archivos</h2>
+    <div class="grid">
+      <div class="card"><h3>Archivos del Avance 1</h3><ul id="archivos" style="margin:8px 0 0;padding-left:18px;font-size:14px"></ul></div>
+      <div class="card"><h3>Referencias principales</h3><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">
+        <li>Realinho, V., Vieira Martins, M., Machado, J., y Baptista, L. (2021). <em>Predict students' dropout and academic success</em> [Conjunto de datos]. UCI. <a href="https://doi.org/10.24432/C5MC89">doi.org/10.24432/C5MC89</a></li>
+        <li>Realinho, V., Machado, J., Baptista, L., y Martins, M. V. (2022). Predicting student dropout and academic success. <em>Data, 7</em>(11), 146. <a href="https://doi.org/10.3390/data7110146">doi.org/10.3390/data7110146</a></li>
+        <li>Floridi, L., y Cowls, J. (2019). A unified framework of five principles for AI in society. <em>Harvard Data Science Review, 1</em>(1). <a href="https://doi.org/10.1162/99608f92.8cd550d1">doi.org/10.1162/99608f92.8cd550d1</a></li>
+        <li>Obermeyer, Z., Powers, B., Vogeli, C., y Mullainathan, S. (2019). Dissecting racial bias in an algorithm used to manage the health of populations. <em>Science, 366</em>(6464), 447–453. <a href="https://doi.org/10.1126/science.aax2342">doi.org/10.1126/science.aax2342</a></li>
+        <li>Ley N.° 21.719 (2024) y Ley N.° 21.855 (2026), que posterga su vigencia al 15-10-2027. <a href="https://www.bcn.cl/leychile/navegar?idNorma=1209272">BCN</a> · <a href="https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf">Diario Oficial</a></li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+<footer id="pie"></footer>
+<div id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const D = window.DASH;
+const REPO = 'https://github.com/Humbertojaf18/edutech-pacifico-dashboard';
+const NS = 'http://www.w3.org/2000/svg';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ---------- utilidades ----------
+const num = (x, d = 1) => (x === null || x === undefined) ? '—' : Number(x).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
+const ent = x => Number(x).toLocaleString('es-CL');
+const pct = (x, d = 1) => num(x, d) + ' %';
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k === 'style') e.setAttribute('style', v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k !== null && k !== undefined) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+function sv(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// barra horizontal: extremo de datos redondeado 4px, recta en la línea base
+function hbarPath(x0, y, w, h, r = 4) {
+  if (w <= 0) return '';
+  r = Math.min(r, w, h / 2);
+  return `M${x0},${y}H${x0 + w - r}Q${x0 + w},${y} ${x0 + w},${y + r}V${y + h - r}Q${x0 + w},${y + h} ${x0 + w - r},${y + h}H${x0}Z`;
+}
+function textWidth(t, size = 12) { return t.length * size * 0.56; }
+// «Aranceles al día / Aranceles atrasados» → «Al día / Atrasados»
+function subPar(variable, a, b) {
+  const w = variable.split(' ')[0].toLowerCase(), cut = t => t.toLowerCase().startsWith(w + ' ') ? t.slice(w.length + 1) : t;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  return a.toLowerCase().startsWith(w + ' ') && b.toLowerCase().startsWith(w + ' ') ? `${cap(cut(a))} / ${cap(cut(b))}` : `${a} / ${b}`;
+}
+
+// ---------- tooltip ----------
+const tip = document.getElementById('tip');
+function showTip(evt, title, rows) {
+  tip.replaceChildren();
+  if (title) tip.append(el('div', { class: 't', text: title }));
+  for (const r of rows) {
+    const line = el('div', { class: 'r' });
+    if (r.color) line.append(el('span', { class: 'key', style: `background:${r.color}` }));
+    line.append(el('b', { text: r.value }));
+    if (r.label) line.append(el('span', { text: r.label }));
+    tip.append(line);
+  }
+  tip.style.display = 'block';
+  let x, y;
+  if (evt.type === 'focus') { const b = evt.target.getBoundingClientRect(); x = b.right; y = b.top; }
+  else { x = evt.clientX; y = evt.clientY; }
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(x + 14, innerWidth - w - 8) + 'px';
+  tip.style.top = Math.max(8, Math.min(y - h - 10, innerHeight - h - 8)) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+function hover(target, group, title, rows) {
+  const on = e => { group && group.classList.add('hover'); showTip(e, title, typeof rows === 'function' ? rows() : rows); };
+  const off = () => { group && group.classList.remove('hover'); hideTip(); };
+  target.addEventListener('pointermove', on); target.addEventListener('pointerleave', off);
+  target.addEventListener('focus', on); target.addEventListener('blur', off);
+  target.setAttribute('tabindex', '0');
+}
+
+// ---------- tarjeta con vista de tabla ----------
+function card(id, { title, sub, foot, table }) {
+  const host = document.getElementById(id);
+  host.classList.add('card');
+  const head = el('div', { class: 'card-head' }, el('div', {}, el('h3', { text: title }), sub ? el('p', { class: 'sub', text: sub }) : null));
+  const chart = el('div', { class: 'chart' });
+  const tabla = el('div', { class: 'tabla-wrap', style: 'display:none' });
+  host.replaceChildren(head, chart, tabla);
+  if (table) {
+    const btn = el('button', { class: 'vista-btn', type: 'button', text: 'Ver tabla' });
+    btn.addEventListener('click', () => {
+      const ver = tabla.style.display === 'none';
+      if (ver) { tabla.replaceChildren(makeTable(table())); }
+      tabla.style.display = ver ? 'block' : 'none'; chart.style.display = ver ? 'none' : 'block';
+      btn.textContent = ver ? 'Ver gráfico' : 'Ver tabla';
+    });
+    head.append(btn);
+  }
+  if (foot) host.append(el('p', { class: 'pie', text: foot }));
+  return chart;
+}
+function makeTable({ cols, rows }) {
+  const t = el('table');
+  const tr = el('tr');
+  cols.forEach(c => tr.append(el('th', { class: c.num ? 'num' : '', text: c.label })));
+  t.append(el('thead', {}, tr));
+  const tb = el('tbody');
+  rows.forEach(r => { const row = el('tr'); cols.forEach(c => row.append(el('td', { class: c.num ? 'num' : '', text: r[c.key] ?? '' }))); tb.append(row); });
+  t.append(tb);
+  return t;
+}
+
+// ---------- gráficos ----------
+function legend(items) {
+  const l = el('div', { class: 'leyenda' });
+  items.forEach(i => l.append(el('span', {}, el('span', { class: i.shape === 'dot' ? 'dot' : 'sw', style: `background:${i.color}` }), i.label)));
+  return l;
+}
+// barra segmentada alta: un todo en partes
+function segBar(host, parts, total) {
+  host.replaceChildren();
+  host.append(legend(parts.map(p => ({ label: p.label, color: p.color }))));
+  const W = 640, H = 28, svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': parts.map(p => `${p.label}: ${p.value}`).join('; ') });
+  let x = 0;
+  const gap = 2, usable = W - gap * (parts.filter(p => p.value > 0).length - 1);
+  parts.forEach(p => {
+    if (!p.value) return;
+    const w = usable * p.value / total;
+    const g = sv('g', {}, svg);
+    sv('rect', { x, y: 0, width: w, height: H, rx: 4, fill: p.color, class: 'mark' }, g);
+    const share = pct(p.value / total * 100, 0);
+    if (textWidth(share, 12) + 14 < w) sv('text', { x: x + 7, y: 18.5, text: share, style: `fill:${p.ink || 'var(--ink-on-fill)'};font-size:12px;font-weight:600` }, g);
+    const hit = sv('rect', { x, y: 0, width: w, height: H, class: 'hit' }, g);
+    hover(hit, g, p.label, [{ value: `${ent(p.value)} (${share})`, color: p.color }]);
+    x += w + gap;
+  });
+  host.append(svg);
+}
+// barras horizontales de una serie
+function hbars(host, rows, { max, ref, color = 'var(--series-1)', fmt = v => pct(v), labelW = 210, aria, unit = '' } = {}) {
+  host.replaceChildren();
+  const W = 640, rowH = 30, barH = 18, top = ref ? 22 : 6, H = top + rows.length * rowH + 4;
+  const plotX = labelW, plotW = W - labelW - 70;
+  max = max ?? Math.max(...rows.map(r => r.value)) * 1.05;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': aria || rows.map(r => `${r.label}: ${fmt(r.value)}`).join('; ') });
+  sv('line', { x1: plotX, x2: plotX, y1: top - 4, y2: H - 2, class: 'axis-line' }, svg);
+  if (ref) {
+    const x = plotX + plotW * ref.value / max;
+    sv('line', { x1: x, x2: x, y1: 14, y2: H - 2, class: 'ref-line', 'stroke-dasharray': '3 3' }, svg);
+    sv('text', { x, y: 10, 'text-anchor': 'middle', text: ref.label }, svg);
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH, g = sv('g', {}, svg);
+    sv('text', { x: plotX - 10, y: y + barH / 2 + 4.5, 'text-anchor': 'end', class: 'lab', text: r.label }, g);
+    const w = Math.max(0, plotW * r.value / max);
+    sv('path', { d: hbarPath(plotX, y, w, barH), fill: r.color || color, class: 'mark' }, g);
+    sv('text', { x: plotX + w + 6, y: y + barH / 2 + 4.5, class: 'val', text: fmt(r.value) }, g);
+    const hit = sv('rect', { x: 0, y: y - 4, width: W, height: rowH, class: 'hit' }, g);
+    hover(hit, g, r.label, r.tip || [{ value: fmt(r.value), color: r.color || color }]);
+  });
+  host.append(svg);
+}
+// pares de barras: grupo de referencia y grupo comparado por fila
+function pairBars(host, rows, { series, max, fmt = v => pct(v), labelW = 190, right } = {}) {
+  host.replaceChildren();
+  host.append(legend(series.map(s => ({ label: s.label, color: s.color }))));
+  const W = 640, barH = 12, gap = 2, rowH = barH * 2 + gap + 16, top = 4, H = top + rows.length * rowH;
+  const rightW = right ? 112 : 56, plotX = labelW, plotW = W - labelW - rightW;
+  max = max ?? Math.max(...rows.flatMap(r => r.values)) * 1.05;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': rows.map(r => `${r.label}: ${r.values.map(fmt).join(' y ')}`).join('; ') });
+  sv('line', { x1: plotX, x2: plotX, y1: 0, y2: H - 8, class: 'axis-line' }, svg);
+  rows.forEach((r, i) => {
+    const y = top + i * rowH, g = sv('g', {}, svg);
+    (r.labels || [r.label]).forEach((t, k) => sv('text', { x: plotX - 10, y: y + 10 + k * 14, 'text-anchor': 'end', class: k ? '' : 'lab', text: t }, g));
+    r.values.forEach((v, k) => {
+      const yy = y + k * (barH + gap), w = Math.max(0, plotW * v / max);
+      sv('path', { d: hbarPath(plotX, yy, w, barH, 4), fill: series[k].color, class: 'mark' }, g);
+      sv('text', { x: plotX + w + 5, y: yy + barH - 2, class: 'val', style: 'font-size:11px', text: fmt(v) }, g);
+    });
+    if (right) { const t = right(r); sv('text', { x: W - 2, y: y + 16, 'text-anchor': 'end', class: 'lab', text: t.text, style: t.style || '' }, g); }
+    const hit = sv('rect', { x: 0, y: y - 4, width: W, height: rowH, class: 'hit' }, g);
+    hover(hit, g, r.title || r.label, r.values.map((v, k) => ({ value: fmt(v), label: r.names ? r.names[k] : series[k].label, color: series[k].color })).concat(r.extra || []));
+  });
+  host.append(svg);
+}
+// dispersión de una serie, con etiquetas solo en los extremos
+function scatter(host, pts, { xLabel, yLabel, labelIds = [] }) {
+  host.replaceChildren();
+  const W = 640, H = 330, m = { l: 66, r: 16, t: 12, b: 42 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${yLabel} según ${xLabel}` });
+  const X = v => m.l + pw * v / 100, Y = v => m.t + ph * (1 - v / 70);
+  [0, 25, 50, 75, 100].forEach(v => { sv('line', { x1: X(v), x2: X(v), y1: m.t, y2: m.t + ph, class: 'grid-line' }, svg); sv('text', { x: X(v), y: H - 24, 'text-anchor': 'middle', text: v + ' %' }, svg); });
+  [0, 20, 40, 60].forEach(v => { sv('line', { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), class: 'grid-line' }, svg); sv('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', text: v + ' %' }, svg); });
+  sv('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, class: 'axis-line' }, svg);
+  sv('text', { x: m.l + pw / 2, y: H - 4, 'text-anchor': 'middle', text: xLabel }, svg);
+  sv('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${m.t + ph / 2})`, text: yLabel }, svg);
+  pts.forEach(p => {
+    const g = sv('g', {}, svg), cx = X(p.x), cy = Y(p.y);
+    sv('circle', { cx, cy, r: 5, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2, class: 'mark' }, g);
+    if (labelIds.includes(p.label)) {
+      const left = cx > W - 150;
+      sv('text', { x: cx + (left ? -9 : 9), y: cy + 4, 'text-anchor': left ? 'end' : 'start', class: 'lab', text: p.label }, g);
+    }
+    const hit = sv('circle', { cx, cy, r: 12, class: 'hit' }, g);
+    hover(hit, g, p.label, [{ value: pct(p.y), label: 'deserción', color: 'var(--series-1)' }, { value: pct(p.x), label: 'hombres' }, { value: ent(p.n), label: 'estudiantes' }]);
+  });
+  host.append(svg);
+}
+
+// ---------- tema ----------
+const btnTema = document.getElementById('tema');
+function esOscuro() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function etiquetaTema() { btnTema.textContent = esOscuro() ? 'Modo claro' : 'Modo oscuro'; }
+btnTema.addEventListener('click', () => { document.documentElement.dataset.theme = esOscuro() ? 'light' : 'dark'; etiquetaTema(); renderTodo(); });
+etiquetaTema();
+
+// ---------- secciones ----------
+const CAT_INV = ['Personal', 'Sensible', 'Anonimizado o agregado', 'No personal'];
+const COL_INV = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
+const INK_INV = ['var(--ink-on-fill)', 'var(--ink-on-fill)', 'var(--ink-on-fill)', 'var(--ink-on-warm)'];
+const CAT_R = { 'Crítico': 'var(--critical)', 'Alto': 'var(--serious)', 'Medio': 'var(--warning)', 'Bajo': 'var(--good)' };
+const INK_R = { 'Crítico': 'var(--ink-on-fill)', 'Alto': 'var(--ink-on-warm)', 'Medio': 'var(--ink-on-warm)', 'Bajo': 'var(--ink-on-fill)' };
+const ICON_R = { 'Crítico': '▲', 'Alto': '◆', 'Medio': '●', 'Bajo': '○' };
+let modelo = 'B';
+
+function renderResumen() {
+  const R = D.resumen, r = D.riesgos, inv = D.inventario;
+  const crit = r.filter(x => x.categoria === 'Crítico').length, sens = inv.filter(x => x.clasificacion === 'Sensible').length;
+  const k = document.getElementById('kpis'); k.replaceChildren();
+  const drop = R.target.find(t => t.clase === 'Dropout');
+  [['Estudiantes en el dataset', ent(R.registros), `${R.atributos} atributos · ${R.faltantes} faltantes · ${R.duplicados} duplicados`],
+   ['Etiquetados como Dropout', pct(drop.pct), `${ent(drop.n)} estudiantes`],
+   ['«Desertores» que aprobaron casi todo', pct(D.etiqueta.perfiles[1].pct), `${D.etiqueta.perfiles[1].n} aprobaron ≥ 80 % de lo inscrito`],
+   ['Datos inventariados', ent(inv.length), `${sens} sensibles según la Ley 21.719`],
+   ['Riesgos en la matriz', ent(r.length), `${crit} críticos · ${r.filter(x => x.categoria === 'Alto').length} altos · ${r.filter(x => x.categoria === 'Medio').length} medios`]]
+    .forEach(([lab, val, det]) => k.append(el('div', { class: 'kpi' }, el('div', { class: 'lab', text: lab }), el('div', { class: 'val', text: val }), el('div', { class: 'det', text: det }))));
+  const nom = { Graduate: 'Titulado (Graduate)', Dropout: 'Deserción (Dropout)', Enrolled: 'Sigue matriculado (Enrolled)' };
+  const col = { Graduate: 'var(--series-1)', Dropout: 'var(--series-2)', Enrolled: 'var(--series-3)' };
+  const c = card('c-target', { title: 'Situación final de los estudiantes', sub: 'Variable Target, al final de la duración normal de la carrera (4.424 estudiantes).',
+    table: () => ({ cols: [{ key: 'c', label: 'Clase' }, { key: 'n', label: 'Estudiantes', num: 1 }, { key: 'p', label: '%', num: 1 }], rows: R.target.map(t => ({ c: nom[t.clase], n: ent(t.n), p: pct(t.pct) })) }),
+    foot: 'Para la alerta se usa una etiqueta binaria: deserción frente a no deserción (titulado o matriculado).' });
+  segBar(c, R.target.map(t => ({ label: nom[t.clase], value: t.n, color: col[t.clase] })), R.registros);
+  const f = document.getElementById('ficha'); f.replaceChildren();
+  Object.entries(D.ficha_sistema).forEach(([k2, v]) => f.append(el('dt', { text: k2 }), el('dd', { text: v })));
+  document.getElementById('ficha-corta').textContent = (D.ficha_sistema['Nombre del sistema'] || '') + ' Nivel de autonomía: ' + (D.ficha_sistema['Nivel de autonomía'] || '') + '.';
+}
+
+function renderEtiqueta() {
+  const E = D.etiqueta;
+  const c1 = card('c-perfiles', { title: `Qué hay dentro de los ${ent(E.total_dropout)} «Dropout»`, sub: 'Porcentaje de los estudiantes etiquetados como desertores que cumple cada condición. Las condiciones se solapan.',
+    table: () => ({ cols: [{ key: 'perfil', label: 'Condición' }, { key: 'n', label: 'Estudiantes', num: 1 }, { key: 'p', label: '% de los Dropout', num: 1 }], rows: E.perfiles.map(p => ({ perfil: p.perfil, n: ent(p.n), p: pct(p.pct) })) }),
+    foot: 'Quien aprobó casi todo y tenía los aranceles al día difícilmente se fue por rendimiento: es la señal de que la etiqueta incluye traslados y salidas por otros motivos.' });
+  hbars(c1, E.perfiles.map(p => ({ label: p.perfil.length > 52 ? p.perfil.slice(0, 50) + '…' : p.perfil, value: p.pct,
+    tip: [{ value: pct(p.pct), label: `${ent(p.n)} estudiantes`, color: 'var(--series-1)' }] })), { max: 50, labelW: 290 });
+  const c2 = card('c-vias', { title: 'Tasa de deserción según la vía de ingreso', sub: 'Quienes ya se cambiaron una vez de carrera o institución vuelven a aparecer como desertores con más frecuencia.',
+    table: () => ({ cols: [{ key: 'via', label: 'Vía de ingreso' }, { key: 'n', label: 'Estudiantes', num: 1 }, { key: 't', label: 'Tasa de deserción', num: 1 }], rows: E.via_ingreso.map(v => ({ via: v.via, n: ent(v.n), t: pct(v.tasa) })) }) });
+  hbars(c2, E.via_ingreso.map(v => ({ label: v.via, value: v.tasa, tip: [{ value: pct(v.tasa), label: `de ${ent(v.n)} estudiantes`, color: 'var(--series-1)' }] })),
+    { max: 70, ref: { value: E.tasa_global, label: `Promedio ${pct(E.tasa_global)}` } });
+}
+
+function badgeRazon(r) {
+  const ok = r >= 0.8;
+  return { text: `${ok ? '✓' : '✕'} ${num(r, 2)}`, style: `fill:var(${ok ? '--good-text' : '--critical-text'});font-weight:600` };
+}
+function renderSesgo() {
+  const H = D.historico;
+  const series = [{ label: 'Grupo de referencia', color: 'var(--series-1)' }, { label: 'Grupo comparado', color: 'var(--series-2)' }];
+  const c = card('c-historico', { title: 'Tasa de deserción histórica por grupo', sub: 'A la derecha, la razón de la regla del 80 % (✓ cumple · ✕ bajo 0,80).',
+    table: () => ({ cols: [{ key: 'v', label: 'Variable' }, { key: 'ref', label: 'Referencia' }, { key: 'tr', label: 'Deserción ref.', num: 1 }, { key: 'comp', label: 'Comparado' }, { key: 'tc', label: 'Deserción comp.', num: 1 }, { key: 'r', label: 'Razón', num: 1 }, { key: 'e', label: 'Regla 80 %' }],
+      rows: H.map(h => ({ v: h.variable, ref: `${h.ref} (n=${ent(h.n_ref)})`, tr: pct(h.tasa_ref), comp: `${h.comp} (n=${ent(h.n_comp)})`, tc: pct(h.tasa_comp), r: num(h.razon, 2), e: h.razon >= 0.8 ? 'Cumple' : 'No cumple: investigar' })) }),
+    foot: 'Una razón bajo 0,80 no prueba discriminación: puede reflejar riesgo real. La pregunta es si el modelo la reproduce o la amplifica.' });
+  pairBars(c, H.map(h => ({ label: h.variable, labels: [h.variable, subPar(h.variable, h.ref, h.comp)], values: [h.tasa_ref, h.tasa_comp], names: [h.ref, h.comp], razon: h.razon,
+    title: `${h.variable}: ${h.ref} frente a ${h.comp}`, extra: [{ value: num(h.razon, 2), label: h.razon >= 0.8 ? 'razón · cumple' : 'razón · bajo 0,80' }] })),
+    { series, max: 100, right: r => badgeRazon(r.razon), labelW: 200 });
+  const P = D.proxy;
+  const c2 = card('c-proxy', { title: 'La carrera reconstruye el género', sub: `Cada punto es una carrera. Con solo la carrera se adivina el género con AUC ${num(P.auc_genero_carrera, 2)}; con el resto de las variables, ${num(P.auc_genero_resto, 2)}.`,
+    table: () => ({ cols: [{ key: 'c', label: 'Carrera' }, { key: 'n', label: 'Estudiantes', num: 1 }, { key: 'h', label: '% hombres', num: 1 }, { key: 't', label: 'Deserción', num: 1 }],
+      rows: [...P.carreras].sort((a, b) => b.pct_hombres - a.pct_hombres).map(x => ({ c: x.carrera, n: ent(x.n), h: pct(x.pct_hombres), t: pct(x.tasa) })) }),
+    foot: 'Por eso quitar la columna de género no basta: el control es medir la equidad en cada versión (riesgo R02).' });
+  const ext = [...P.carreras].sort((a, b) => a.pct_hombres - b.pct_hombres);
+  scatter(c2, P.carreras.map(x => ({ x: x.pct_hombres, y: x.tasa, label: x.carrera, n: x.n })),
+    { xLabel: '% de hombres en la carrera', yLabel: 'Tasa de deserción', labelIds: [ext[0].carrera, ext[ext.length - 1].carrera, [...P.carreras].sort((a, b) => b.tasa - a.tasa)[0].carrera] });
+}
+
+function renderModelos() {
+  document.querySelectorAll('[data-modelo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modelo === modelo)));
+  const M = D.modelos[modelo], k = document.getElementById('kpis-modelo'); k.replaceChildren();
+  [['AUC', num(M.auc, 3), `${M.variables} variables`], ['Desertores detectados (recall)', pct(M.recall * 100), 'de quienes desertaron en la prueba'],
+   ['Precisión', pct(M.precision * 100), 'de las alertas eran desertores'], ['Estudiantes alertados', pct(M.pct_alertados), 'de la partición de prueba']]
+    .forEach(([lab, val, det]) => k.append(el('div', { class: 'kpi' }, el('div', { class: 'lab', text: lab }), el('div', { class: 'val', text: val }), el('div', { class: 'det', text: det }))));
+  const Q = D.equidad;
+  const series = [{ label: 'Grupo de referencia', color: 'var(--series-1)' }, { label: 'Grupo comparado', color: 'var(--series-2)' }];
+  const c1 = card('c-alertas', { title: `Estudiantes alertados por grupo · modelo ${modelo}`, sub: 'A la derecha, la razón de tasas sin alerta (regla del 80 %).',
+    table: () => ({ cols: [{ key: 'v', label: 'Variable' }, { key: 'ref', label: 'Referencia' }, { key: 'ar', label: '% alertado ref.', num: 1 }, { key: 'comp', label: 'Comparado' }, { key: 'ac', label: '% alertado comp.', num: 1 }, { key: 'r', label: 'Razón', num: 1 }],
+      rows: Q.map(q => ({ v: q.variable, ref: `${q.ref} (n=${q.n_ref})`, ar: pct(q[`alerta_${modelo}_ref`]), comp: `${q.comp} (n=${q.n_comp})`, ac: pct(q[`alerta_${modelo}_comp`]), r: num(q[`razon_${modelo}`], 2) })) }) });
+  pairBars(c1, Q.map(q => ({ label: q.variable, labels: [q.variable, subPar(q.variable, q.ref, q.comp)], values: [q[`alerta_${modelo}_ref`], q[`alerta_${modelo}_comp`]], names: [q.ref, q.comp],
+    title: `${q.variable}: ${q.ref} frente a ${q.comp}`, razon: q[`razon_${modelo}`], extra: [{ value: num(q[`razon_${modelo}`], 2), label: 'razón de tasas sin alerta' }] })),
+    { series, max: 100, right: r => badgeRazon(r.razon), labelW: 200 });
+  const c2 = card('c-fpr', { title: `Falsos positivos por grupo · modelo ${modelo}`, sub: 'De quienes no desertaron, qué porcentaje fue alertado igual. A la derecha, cuántas veces el del grupo de referencia.',
+    table: () => ({ cols: [{ key: 'v', label: 'Variable' }, { key: 'ref', label: 'Referencia' }, { key: 'fr', label: 'FPR ref.', num: 1 }, { key: 'comp', label: 'Comparado' }, { key: 'fc', label: 'FPR comp.', num: 1 }, { key: 'x', label: 'Veces', num: 1 }, { key: 'nota', label: 'Nota' }],
+      rows: Q.map(q => ({ v: q.variable, ref: `${q.ref} (${q.neg_ref} no desertores)`, fr: pct(q[`fpr_${modelo}_ref`]), comp: `${q.comp} (${q.neg_comp} no desertores)`, fc: pct(q[`fpr_${modelo}_comp`]), x: q[`fpr_veces_${modelo}`] === null ? '—' : num(q[`fpr_veces_${modelo}`], 1) + '×', nota: inestable(q) ? 'Pocos casos: estimación inestable' : '' })) }),
+    foot: '* Pocos casos en la partición de prueba (menos de 5 falsos positivos en algún grupo o menos de 50 no desertores): la cifra es inestable y no se usa para concluir.' });
+  pairBars(c2, Q.map(q => ({ label: q.variable, labels: [q.variable, subPar(q.variable, q.ref, q.comp)], values: [q[`fpr_${modelo}_ref`], q[`fpr_${modelo}_comp`]], names: [q.ref, q.comp],
+    title: `${q.variable}: ${q.ref} frente a ${q.comp}`, q })),
+    { series, max: 60, labelW: 200, right: r => { const v = r.q[`fpr_veces_${modelo}`]; const ins = inestable(r.q); return { text: (v === null ? '—' : num(v, 1) + '×') + (ins ? ' *' : ''), style: ins ? '' : (v >= 2 ? 'fill:var(--critical-text);font-weight:600' : '') }; } });
+  const Pd = D.padres, Ma = D.modelos.A, Mb = D.modelos.B;
+  const c3 = card('c-padres', { title: 'Datos de padres y madres: ¿aportan algo? (dilema 2, riesgo R03)', sub: 'Si no mejoran el modelo, la proporcionalidad de la Ley 21.719 manda excluirlos.',
+    table: () => ({ cols: [{ key: 'a', label: 'Indicador' }, { key: 'b', label: 'Valor', num: 1 }], rows: [
+      { a: `Deserción con al menos un progenitor con educación superior (n=${ent(Pd.n_con)})`, b: pct(Pd.tasa_con_superior) },
+      { a: `Deserción sin progenitor con educación superior (n=${ent(Pd.n_sin)})`, b: pct(Pd.tasa_sin_superior) },
+      { a: 'AUC con datos de padres (modelo A)', b: num(Ma.auc, 3) }, { a: 'AUC sin datos de padres (modelo B)', b: num(Mb.auc, 3) }] }) });
+  const fila = el('div', { class: 'kpis', style: 'margin:4px 0 0' });
+  [['Deserción, algún progenitor con educación superior', pct(Pd.tasa_con_superior), `${ent(Pd.n_con)} estudiantes`],
+   ['Deserción, sin progenitor con educación superior', pct(Pd.tasa_sin_superior), `${ent(Pd.n_sin)} estudiantes`],
+   ['AUC con datos de padres (A)', num(Ma.auc, 3), `${Ma.variables} variables`], ['AUC sin datos de padres (B)', num(Mb.auc, 3), `${Mb.variables} variables`]]
+    .forEach(([lab, val, det]) => fila.append(el('div', { class: 'kpi' }, el('div', { class: 'lab', text: lab }), el('div', { class: 'val', text: val }), el('div', { class: 'det', text: det }))));
+  c3.replaceChildren(fila);
+}
+function inestable(q) {
+  const fpRef = q[`fpr_${modelo}_ref`] / 100 * q.neg_ref, fpComp = q[`fpr_${modelo}_comp`] / 100 * q.neg_comp;
+  return q.neg_ref < 50 || q.neg_comp < 50 || fpRef < 5 || fpComp < 5;
+}
+
+// ---------- inventario ----------
+const fInv = { clasificacion: '', uso: '', proxy: '', q: '' };
+function opciones(lista) { return ['', ...lista].map(v => el('option', { value: v, text: v || 'Todas' })); }
+function armarFiltrosInv() {
+  const host = document.getElementById('f-inv'); host.replaceChildren();
+  const uniq = k => [...new Set(D.inventario.map(x => x[k]))].filter(Boolean);
+  const mk = (k, lab, lista) => { const s = el('select', { 'aria-label': lab }, ...opciones(lista)); s.value = fInv[k]; s.addEventListener('change', () => { fInv[k] = s.value; renderInventario(); }); return el('label', {}, lab, s); };
+  const q = el('input', { type: 'search', placeholder: 'Ej.: deuda, D16, padres', 'aria-label': 'Buscar dato' }); q.value = fInv.q;
+  q.addEventListener('input', () => { fInv.q = q.value; renderInventario(); });
+  host.append(mk('clasificacion', 'Clasificación', CAT_INV), mk('uso', 'Uso en el sistema', uniq('uso')), mk('proxy', '¿Posible proxy?', ['Sí', 'Revisar', 'No']), el('label', {}, 'Buscar', q), el('span', { class: 'cuenta', id: 'cuenta-inv' }));
+}
+function filtradoInv() {
+  const q = fInv.q.toLowerCase();
+  return D.inventario.filter(x => (!fInv.clasificacion || x.clasificacion === fInv.clasificacion) && (!fInv.uso || x.uso === fInv.uso) && (!fInv.proxy || x.proxy === fInv.proxy)
+    && (!q || Object.values(x).join(' ').toLowerCase().includes(q)));
+}
+function renderInventario() {
+  const rows = filtradoInv();
+  document.getElementById('cuenta-inv').textContent = `${rows.length} de ${D.inventario.length} datos`;
+  const c1 = card('c-clasif', { title: 'Clasificación según la Ley 21.719', sub: 'Datos del filtro actual, por categoría.',
+    table: () => ({ cols: [{ key: 'c', label: 'Clasificación' }, { key: 'n', label: 'Datos', num: 1 }], rows: CAT_INV.map(c => ({ c, n: rows.filter(x => x.clasificacion === c).length })) }),
+    foot: 'Sensibles: deuda, aranceles y beca (situación socioeconómica), NEE (salud), datos de padres y registro del tutor.' });
+  if (rows.length) segBar(c1, CAT_INV.map((c, i) => ({ label: c, value: rows.filter(x => x.clasificacion === c).length, color: COL_INV[i], ink: INK_INV[i] })), rows.length);
+  else c1.replaceChildren(el('p', { class: 'sub', text: 'Ningún dato coincide con el filtro.' }));
+  const usos = [...new Set(D.inventario.map(x => x.uso))];
+  const c2 = card('c-uso', { title: 'Uso en el sistema de IA', sub: 'Número de datos del filtro actual en cada uso.',
+    table: () => ({ cols: [{ key: 'u', label: 'Uso' }, { key: 'n', label: 'Datos', num: 1 }], rows: usos.map(u => ({ u, n: rows.filter(x => x.uso === u).length })) }) });
+  const porUso = usos.map(u => ({ label: u, value: rows.filter(x => x.uso === u).length })).sort((a, b) => b.value - a.value);
+  hbars(c2, porUso, { max: Math.max(1, ...porUso.map(x => x.value)) * 1.1, fmt: v => ent(v), labelW: 200 });
+  const c3 = card('c-tabla-inv', { title: 'Detalle del inventario', sub: 'Fuente, forma de obtención, base de licitud y retención de cada dato.' });
+  const t = makeTable({ cols: [{ key: 'id', label: 'ID' }, { key: 'dato', label: 'Dato' }, { key: 'clasificacion', label: 'Clasificación' }, { key: 'base', label: 'Base de licitud' }, { key: 'uso', label: 'Uso' }, { key: 'proxy', label: 'Proxy' }, { key: 'grupo', label: 'Grupo que podría representar' }, { key: 'fuente', label: 'Fuente y obtención' }, { key: 'retencion', label: 'Retención y observaciones' }], rows });
+  c3.replaceChildren(el('div', { class: 'tabla-wrap' }, t));
+}
+
+// ---------- riesgos ----------
+const fRie = { categoria: '', tipo_riesgo: '', tipo_control: '', celda: null, q: '' };
+const abiertos = new Set();
+function armarFiltrosRie() {
+  const host = document.getElementById('f-rie'); host.replaceChildren();
+  const uniq = k => [...new Set(D.riesgos.map(x => x[k]))];
+  const mk = (k, lab, lista) => { const s = el('select', { 'aria-label': lab }, ...opciones(lista)); s.value = fRie[k]; s.addEventListener('change', () => { fRie[k] = s.value; renderRiesgos(); }); return el('label', {}, lab, s); };
+  const q = el('input', { type: 'search', placeholder: 'Ej.: Ley 20.609, padres', 'aria-label': 'Buscar riesgo' }); q.value = fRie.q;
+  q.addEventListener('input', () => { fRie.q = q.value; renderRiesgos(); });
+  const limpiar = el('button', { class: 'vista-btn', type: 'button', text: 'Quitar filtro de celda', id: 'limpiar-celda', style: 'margin-bottom:5px' });
+  limpiar.addEventListener('click', () => { fRie.celda = null; renderRiesgos(); });
+  host.append(mk('categoria', 'Categoría', ['Crítico', 'Alto', 'Medio']), mk('tipo_riesgo', 'Tipo de riesgo', uniq('tipo_riesgo')), mk('tipo_control', 'Tipo de control', uniq('tipo_control')), el('label', {}, 'Buscar', q), limpiar, el('span', { class: 'cuenta', id: 'cuenta-rie' }));
+}
+function filtradoRie() {
+  const q = fRie.q.toLowerCase();
+  return D.riesgos.filter(x => (!fRie.categoria || x.categoria === fRie.categoria) && (!fRie.tipo_riesgo || x.tipo_riesgo === fRie.tipo_riesgo) && (!fRie.tipo_control || x.tipo_control === fRie.tipo_control)
+    && (!fRie.celda || (x.p === fRie.celda[0] && x.i === fRie.celda[1])) && (!q || Object.values(x).join(' ').toLowerCase().includes(q)));
+}
+function catDe(n) { return n >= 15 ? 'Crítico' : n >= 8 ? 'Alto' : n >= 4 ? 'Medio' : 'Bajo'; }
+function renderRiesgos() {
+  const rows = filtradoRie(), ids = new Set(rows.map(r => r.id));
+  document.getElementById('cuenta-rie').textContent = `${rows.length} de ${D.riesgos.length} riesgos` + (fRie.celda ? ` · celda P${fRie.celda[0]} × I${fRie.celda[1]}` : '');
+  document.getElementById('limpiar-celda').style.display = fRie.celda ? '' : 'none';
+  // mapa de calor
+  const c1 = card('c-calor', { title: 'Mapa de calor: probabilidad × impacto', sub: 'Cada celda muestra los riesgos que caen en ella. Los que el filtro excluye aparecen atenuados.',
+    table: () => ({ cols: [{ key: 'id', label: 'ID' }, { key: 'p', label: 'P', num: 1 }, { key: 'i', label: 'I', num: 1 }, { key: 'n', label: 'Nivel', num: 1 }, { key: 'c', label: 'Categoría' }], rows: D.riesgos.map(r => ({ id: r.id, p: r.p, i: r.i, n: r.nivel, c: r.categoria })) }) });
+  c1.append(legend(['Crítico', 'Alto', 'Medio', 'Bajo'].map(c => ({ label: `${ICON_R[c]} ${c}`, color: CAT_R[c] }))));
+  const W = 640, cw = 108, ch = 58, x0 = 96, y0 = 6, H = y0 + 5 * ch + 46;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Mapa de calor de riesgos por probabilidad e impacto' });
+  const nomP = ['Raro', 'Improbable', 'Posible', 'Probable', 'Casi seguro'], nomI = ['Insignificante', 'Menor', 'Moderado', 'Mayor', 'Severo'];
+  for (let p = 5; p >= 1; p--) {
+    const y = y0 + (5 - p) * ch;
+    sv('text', { x: x0 - 8, y: y + ch / 2 - 2, 'text-anchor': 'end', class: 'lab', text: `${p} · ${nomP[p - 1]}` }, svg);
+    for (let i = 1; i <= 5; i++) {
+      const x = x0 + (i - 1) * cw, cat = catDe(p * i), aqui = D.riesgos.filter(r => r.p === p && r.i === i);
+      const g = sv('g', {}, svg);
+      const sel = fRie.celda && fRie.celda[0] === p && fRie.celda[1] === i;
+      sv('rect', { x: x + 1, y: y + 1, width: cw - 2, height: ch - 2, rx: 4, fill: CAT_R[cat], 'fill-opacity': aqui.length ? 1 : 0.22, class: 'mark',
+        stroke: sel ? 'var(--text-primary)' : 'none', 'stroke-width': sel ? 2 : 0 }, g);
+      if (aqui.length) {
+        const ink = INK_R[cat];
+        const linea = ICON_R[cat] + ' ' + aqui.map(r => r.id).join(' ');
+        sv('text', { x: x + cw / 2, y: y + ch / 2 + 4, 'text-anchor': 'middle', style: `fill:${ink};font-size:12.5px;font-weight:600`, text: linea }, g);
+        if (!aqui.some(r => ids.has(r.id))) g.style.opacity = 0.35;
+      }
+      const hit = sv('rect', { x, y, width: cw, height: ch, class: 'hit', style: 'cursor:pointer' }, g);
+      hover(hit, g, `P${p} × I${i} = ${p * i} · ${ICON_R[cat]} ${cat}`, aqui.length ? aqui.map(r => ({ value: r.id, label: r.evento.length > 70 ? r.evento.slice(0, 68) + '…' : r.evento })) : [{ value: 'Sin riesgos' }]);
+      hit.addEventListener('click', () => { fRie.celda = sel ? null : [p, i]; renderRiesgos(); });
+      hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fRie.celda = sel ? null : [p, i]; renderRiesgos(); } });
+    }
+  }
+  for (let i = 1; i <= 5; i++) sv('text', { x: x0 + (i - 0.5) * cw, y: y0 + 5 * ch + 16, 'text-anchor': 'middle', class: 'lab', text: `${i} · ${nomI[i - 1]}` }, svg);
+  sv('text', { x: x0 + 2.5 * cw, y: y0 + 5 * ch + 38, 'text-anchor': 'middle', text: 'Impacto' }, svg);
+  sv('text', { x: 12, y: y0 + 2.5 * ch, 'text-anchor': 'middle', transform: `rotate(-90 12 ${y0 + 2.5 * ch})`, text: 'Probabilidad' }, svg);
+  c1.append(svg);
+  // tipos de riesgo
+  const tipos = [...new Set(D.riesgos.map(r => r.tipo_riesgo))];
+  const c2 = card('c-tipos', { title: 'Cobertura por tipo de riesgo', sub: 'Riesgos del filtro actual en cada tipo que pide la rúbrica.',
+    table: () => ({ cols: [{ key: 't', label: 'Tipo' }, { key: 'n', label: 'Riesgos', num: 1 }, { key: 'ids', label: 'IDs' }], rows: tipos.map(t => ({ t, n: rows.filter(r => r.tipo_riesgo === t).length, ids: rows.filter(r => r.tipo_riesgo === t).map(r => r.id).join(', ') })) }),
+    foot: 'Los tres críticos (R02, R01 y R04) llevan un control preventivo que bloquea la operación y uno detectivo periódico.' });
+  hbars(c2, tipos.map(t => { const rs = rows.filter(r => r.tipo_riesgo === t); return { label: t, value: rs.length, tip: [{ value: ent(rs.length), label: rs.map(r => r.id).join(', ') || 'ninguno', color: 'var(--series-1)' }] }; }).sort((a, b) => b.value - a.value),
+    { max: 6, fmt: v => ent(v), labelW: 170 });
+  // tabla con detalle
+  const c3 = card('c-tabla-rie', { title: 'Riesgos y controles', sub: 'Ordenados por nivel. Haz clic en una fila para ver causa, afectados, norma y control.' });
+  const t = el('table'), head = el('tr');
+  ['ID', 'Riesgo (evento e impacto)', 'Tipo', 'P', 'I', 'Nivel', 'Categoría', 'Control', 'Responsable'].forEach((h, k) => head.append(el('th', { class: [3, 4, 5].includes(k) ? 'num' : '', text: h })));
+  t.append(el('thead', {}, head));
+  const tb = el('tbody');
+  [...rows].sort((a, b) => b.nivel - a.nivel || a.id.localeCompare(b.id)).forEach(r => {
+    const tr = el('tr', { class: 'fila-riesgo', tabindex: '0', 'aria-expanded': String(abiertos.has(r.id)) });
+    const cat = el('span', { class: 'badge' }, el('span', { class: 'dot', style: `background:${CAT_R[r.categoria]}` }), `${ICON_R[r.categoria]} ${r.categoria}`);
+    [r.id, r.evento, r.tipo_riesgo, r.p, r.i, r.nivel].forEach((v, k) => tr.append(el('td', { class: k >= 3 ? 'num' : '', text: String(v) })));
+    tr.append(el('td', {}, cat), el('td', { text: r.tipo_control }), el('td', { text: r.responsable }));
+    const toggle = () => { abiertos.has(r.id) ? abiertos.delete(r.id) : abiertos.add(r.id); renderRiesgos(); };
+    tr.addEventListener('click', toggle); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    tb.append(tr);
+    if (abiertos.has(r.id)) {
+      const dl = el('dl');
+      [['Causa', r.causa], ['Afectados', r.afectados], ['Principio o norma', r.norma], ['Control principal', `${r.control} (${r.tipo_control})`],
+       ...(r.complemento ? [['Control detectivo', r.complemento]] : []), ['Responsable', r.responsable]].forEach(([k, v]) => dl.append(el('dt', { text: k }), el('dd', { text: v })));
+      tb.append(el('tr', { class: 'detalle' }, el('td', { colspan: '9' }, dl)));
+    }
+  });
+  t.append(tb);
+  c3.replaceChildren(el('div', { class: 'tabla-wrap', style: 'max-height:none' }, t));
+}
+
+// ---------- partes interesadas ----------
+const COL_PARTE = { 'Afectados': 'var(--series-1)', 'Operadores': 'var(--series-2)', 'Reguladores': 'var(--series-3)', 'Dueños o proveedores de datos': 'var(--series-4)' };
+function renderPartes() {
+  const P = D.partes;
+  const c1 = card('c-cuadrantes', { title: 'Influencia × interés', sub: 'Posición de cada parte interesada (Paso 2 del mapa). Pasa el cursor para ver su relación con el sistema y la estrategia.',
+    table: () => ({ cols: [{ key: 'parte', label: 'Parte interesada' }, { key: 'categoria', label: 'Categoría' }, { key: 'influencia', label: 'Influencia' }, { key: 'interes', label: 'Interés' }, { key: 'cuadrante', label: 'Cuadrante' }, { key: 'estrategia', label: 'Estrategia' }], rows: P }),
+    foot: 'Los estudiantes y sus familias son los más afectados y los que menos influyen: la estrategia es informarles y darles voz.' });
+  c1.append(legend(Object.entries(COL_PARTE).map(([k, v]) => ({ label: k, color: v, shape: 'dot' }))));
+  const grid = el('div', { class: 'cuadrantes', role: 'table', 'aria-label': 'Partes interesadas por influencia e interés' });
+  const inf = ['Alta', 'Media', 'Baja'], intr = ['Bajo', 'Medio', 'Alto'];
+  grid.append(el('div', { class: 'eje', text: 'Influencia ↓ · Interés →' }), ...intr.map(i => el('div', { class: 'eje', text: `Interés ${i.toLowerCase()}` })));
+  inf.forEach(f => {
+    grid.append(el('div', { class: 'eje', text: `Influencia ${f.toLowerCase()}` }));
+    intr.forEach(i => {
+      const celda = el('div', { class: 'celda' });
+      P.filter(p => p.influencia.startsWith(f) && p.interes.startsWith(i)).forEach(p => {
+        const chip = el('span', { class: 'chip' }, el('span', { class: 'dot', style: `background:${COL_PARTE[p.categoria] || 'var(--axis)'}` }), p.corto);
+        hover(chip, null, p.parte, [{ value: p.categoria, label: p.cuadrante }, { value: 'Relación:', label: p.relacion.slice(0, 140) }, { value: 'Estrategia:', label: p.estrategia.slice(0, 160) }]);
+        celda.append(chip);
+      });
+      grid.append(celda);
+    });
+  });
+  c1.append(grid);
+  const Pr = D.principios;
+  const c2 = card('c-principios', { title: 'Cruce con los cinco principios', sub: 'Floridi y Cowls (2019): qué gana o arriesga cada parte en cada principio (Paso 3).' });
+  const t = makeTable({ cols: Pr.encabezado.map((h, k) => ({ key: String(k), label: h.replace(/\s*\(.*\)/, '') })), rows: Pr.filas.map(f => Object.fromEntries(f.map((v, k) => [String(k), v]))) });
+  c2.replaceChildren(el('div', { class: 'tabla-wrap' }, t));
+  const host = document.getElementById('dilemas'); host.replaceChildren();
+  const Dl = D.dilemas, idx = n => Dl.campos.findIndex(c => c.toLowerCase().startsWith(n));
+  Dl.dilemas.forEach((d, k) => {
+    const card2 = el('div', { class: 'card dilema' });
+    card2.append(el('h4', { text: `Dilema ${k + 1} · ${(d[idx('riesgo')] || '').split(' ')[0]}` }), el('p', { text: d[idx('pregunta')] }));
+    [['Principios en tensión', 'principios'], ['Postura del grupo', 'postura'], ['Riesgo en la matriz', 'riesgo']].forEach(([lab, key]) => {
+      const v = d[idx(key)]; if (v) card2.append(el('span', { class: 'k', text: lab }), el('p', { text: v }));
+    });
+    host.append(card2);
+  });
+}
+
+function renderFuentes() {
+  const ul = document.getElementById('archivos'); ul.replaceChildren();
+  [['Informe (PDF)', 'entregables/A1_Grupo3_Informe.pdf'], ['Informe (Word)', 'entregables/A1_Grupo3_Informe.docx'], ['Planilla de inventario', 'entregables/A1_Grupo3_Inventario.xlsx'],
+   ['Matriz de riesgos', 'entregables/A1_Grupo3_Riesgos.xlsx'], ['Anexo: mapa de partes interesadas', 'entregables/A1_Grupo3_Anexo_Mapa_partes_interesadas.docx'],
+   ['Notebook de procesamiento', 'notebooks/A1_Grupo3_Procesamiento_datos.ipynb'], ['Dataset UCI (CSV, separador ;)', 'data/data.csv'], ['Script que genera este dashboard', 'scripts/build_dashboard_data.py']]
+    .forEach(([t, p]) => ul.append(el('li', {}, el('a', { href: `${REPO}/blob/main/${p}`, text: t }))));
+  document.getElementById('pie').textContent = `Datos generados el ${D.generado} desde el dataset y las planillas del repositorio. Caso, organización e institución ficticios; dataset UCI con licencia CC BY 4.0.`;
+}
+
+document.querySelectorAll('[data-modelo]').forEach(b => b.addEventListener('click', () => { modelo = b.dataset.modelo; renderModelos(); }));
+function renderTodo() { renderResumen(); renderEtiqueta(); renderSesgo(); renderModelos(); renderInventario(); renderRiesgos(); renderPartes(); renderFuentes(); }
+armarFiltrosInv(); armarFiltrosRie(); renderTodo();
+</script>
+</body>
+</html>

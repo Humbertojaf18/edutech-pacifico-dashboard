@@ -1,0 +1,8 @@
+resultados/
+notebooks/resultados/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+~$*
+.venv/
